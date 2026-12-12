@@ -4,9 +4,17 @@ namespace Engtuncay\Phputils8\FiCiHelpers;
 
 class FiCiHelper
 {
+  /**
+   * Get a FiRouteEnt object for a given route name and controller.
+   * 
+   * @param string $txRouteName 
+   * @param mixed $controller 
+   * @return FiRouteEnt 
+   */
   public static function getRouteEnt(string $txRouteName, mixed $controller): FiRouteEnt
   {
-    // Fast class short name without Reflection
+    // Fast class short name without Reflection 
+    // eğer string ise direkt kullan, değilse get_class ile al
     if (is_string($controller)) {
       $controllerClass = $controller;
     } else {
