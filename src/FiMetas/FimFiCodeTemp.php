@@ -6,9 +6,13 @@ namespace Engtuncay\Phputils8\FiMetas;
 
 use Engtuncay\Phputils8\FiDtos\FiMeta;
 
+/**
+ * Code Template'lerinde kullanılan placeholder'lar ({{xxx}} gibi) için FiMeta objeleri
+ * 
+ * @package Engtuncay\Phputils8\FiMetas
+ */
 class FimFiCodeTemp
 {
-
 
   public static function classBlockExtra(): FiMeta
   {
@@ -83,6 +87,13 @@ class FimFiCodeTemp
   public static function colMethodBody(): FiMeta
   {
     $fiMeta = new FiMeta("colMethodBody");
+
+    return $fiMeta;
+  }
+
+  public static function colMethodContent1(): FiMeta
+  {
+    $fiMeta = new FiMeta("colMethodContent1");
 
     return $fiMeta;
   }

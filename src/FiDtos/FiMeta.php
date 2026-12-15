@@ -80,6 +80,11 @@ class FiMeta
     return '{{' . $this->ftTxKey . '}}';
   }
 
+  public function getTxKeyAsPlah(): ?string
+  {
+    return $this->getTxKeyAsPlaceHolder();
+  }
+
   public function setTxKey(?string $txKey): void
   {
     $this->ftTxKey = $txKey;
