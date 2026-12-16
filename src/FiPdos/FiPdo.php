@@ -453,8 +453,8 @@ class FiPdo extends PDO
 //        }
 
       }
-      $fdrMain->setTxValue("ver1");
-      $fdrMain->setFkbValue(new Fkb($arrResult));
+      //$fdrMain->setTxValue("ver1");
+      //$fdrMain->setFkbValue(new Fkb($arrResult));
       $fdrMain->setFkbList($fkbListResult);
       return $fdrMain;
     } catch (PDOException $e) {
