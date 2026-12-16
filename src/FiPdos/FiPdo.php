@@ -7,7 +7,9 @@ use Engtuncay\Phputils8\FiDbs\FiDbTypes;
 use Engtuncay\Phputils8\FiDbs\FiQuery;
 use Engtuncay\Phputils8\FiDtos\Fdr;
 use Engtuncay\Phputils8\FiDtos\Fkb;
+use Engtuncay\Phputils8\FiDtos\FkbList;
 use Engtuncay\Phputils8\FiLogs\FiLog;
+use Exception;
 use PDOException;
 use PDO;
 
@@ -37,11 +39,11 @@ class FiPdo extends PDO
   public function __construct($host, $dbname, $username, $password, $charset = 'utf8', ?string $dbType = FiDbTypes::MYSQL)
   {
     //FiAppConfig::$fiLog?->debug( " DbType:(" . $dbType . ")");
-    
+
     //dbType null ile MYSQL eşitleniyor
-    $dbType??= FiDbTypes::MYSQL;
-    $charset??= 'utf8';
-    
+    $dbType ??= FiDbTypes::MYSQL;
+    $charset ??= 'utf8';
+
     try {
       if ($dbType == FiDbTypes::MYSQL) {
         $txDsn = 'mysql:host=' . $host . ';dbname=' . $dbname;
@@ -68,7 +70,7 @@ class FiPdo extends PDO
         $this->query('SET CHARACTER SET ' . $charset);
         $this->query('SET NAMES ' . $charset);
       }
-      
+
       $this->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
       $this->setAttribute(PDO::ATTR_EMULATE_PREPARES, true);
       $this->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_OBJ);
@@ -79,6 +81,15 @@ class FiPdo extends PDO
     }
   }
 
+  /**
+   * FiAppConfig::$fiConfig?->getFiConnConfig($connProfile) yoluyla projenin AppConfig objesinden (fiConfig) profile göre connConfig bilgisi alınır ve FiPdo nesnesi oluşturulur.
+   *
+   * FiAppConfig::$fiConfig uygulamanın girişinde set edilmelidir. Örn: FiAppConfig::$fiConfig = new OcgConfig();
+   *
+   * @param string|null $connProfile
+   * @return FiPdo
+   * @throws Exception
+   */
   public static function buiWithProfile(string $connProfile = null): FiPdo
   {
     FiAppConfig::$fiLog?->debug("FiPdo::buiWithProfile called" . ($connProfile ? ". ConnProfile: " . $connProfile : ""));
@@ -405,6 +416,46 @@ class FiPdo extends PDO
       $arrResult = $stmt->fetchAll(PDO::FETCH_ASSOC);
       $fkbVal = new Fkb($arrResult);
       $fdrMain->setFkbValue($fkbVal);
+      return $fdrMain;
+    } catch (PDOException $e) {
+      $fdrMain->setBoResult(false);
+      $fdrMain->setException($e);
+      return $fdrMain; //$result;
+    }
+  }
+
+  public function fiSelFkbList(FiQuery $fiQuery): Fdr
+  {
+    $fdrMain = new Fdr();
+
+    try {
+
+      $stmt = $this->prepare($fiQuery->getSqlFixed());
+
+      if ($fiQuery->getFkbParams() != null) {
+        $stmt->execute($fiQuery->getFkbParams()->getArr());
+      } else {
+        $stmt->execute();
+      }
+      $fdrMain->setBoResult(true);
+      $arrResult = $stmt->fetchAll(PDO::FETCH_ASSOC);
+      $fkbListResult = new FkbList();
+
+      foreach ($arrResult as $row) {
+        // stdclass mı kontrol et
+        $fkbRow = new Fkb();
+        $fkbListResult->add(new Fkb($row));
+
+//        if (is_object($row)) {
+//          $fkbRow = new Fkb(get_object_vars($row));
+//        } else {
+//          $fkbRow = new Fkb($row);
+//        }
+
+      }
+      $fdrMain->setTxValue("ver1");
+      $fdrMain->setFkbValue(new Fkb($arrResult));
+      $fdrMain->setFkbList($fkbListResult);
       return $fdrMain;
     } catch (PDOException $e) {
       $fdrMain->setBoResult(false);

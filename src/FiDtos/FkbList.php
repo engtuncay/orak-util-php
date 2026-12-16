@@ -3,14 +3,14 @@
 namespace Engtuncay\Phputils8\FiDtos;
 
 use ArrayIterator;
-use Engtuncay\Phputils8\FiMetas\FimFiCol;
 use IteratorAggregate;
+use JsonSerializable;
 use Traversable;
 
 /**
  * Fkb nesne dizisi (listesini) tutar
  */
-class FkbList implements IteratorAggregate
+class FkbList implements IteratorAggregate, JsonSerializable
 {
   /** @var Fkb[] $items */
   private $items = [];
@@ -74,6 +74,11 @@ class FkbList implements IteratorAggregate
       /** @var Fkb $item */
       return $item->getFcFieldName();
     }, $this->items);
+  }
+
+  public function jsonSerialize(): array
+  {
+    return $this->getAsMultiArray();
   }
 
 

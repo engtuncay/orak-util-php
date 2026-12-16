@@ -51,6 +51,7 @@
     "fi-comp-install-dev": ["composer install --dev"],
     "phpcs": "vendor/bin/phpcs --standard=phpcs.xml",
     "test": "phpunit",
-    "fi-phpcs-check" : "php vendor/bin/phpcs --standard=phpcs.xml Codegen"
+    "fi-phpcs-check" : "php vendor/bin/phpcs --standard=phpcs.xml Codegen",
+    "ficom-dump-autoload" : "composer dump-autoload"
   }
 }

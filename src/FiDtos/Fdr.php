@@ -5,7 +5,6 @@ namespace Engtuncay\Phputils8\FiDtos;
 use Engtuncay\Phputils8\FiSoaps\FiSoap;
 use Engtuncay\Phputils8\FiXmls\FiXml;
 use Exception;
-use ZipStream\File;
 
 class Fdr
 {
@@ -32,7 +31,7 @@ class Fdr
 
   /**
    * fkl -> Fkb-List
-   * 
+   *
    * @var null|FkbList
    */
   public ?FkbList $fklValue = null;
@@ -81,14 +80,14 @@ class Fdr
 
   /**
    * Http isteklerine Response ederken kullanılacak FkbResponse objesini oluşturur.
-   * 
+   *
    * FkbResponse objesine dahil edilecek alanlar burada tespit edilir.
-   * 
-   * @return Fkb 
+   *
+   * @return Fkb
    */
-  public function genFkbResponse()
+  public function genFkbResponse(): Fkb
   {
-    $fkbReturn = new Fkb;
+    $fkbReturn = new Fkb();
 
     if ($this->getBoResult() !== null) {
       $fkbReturn->add('fdBoResult', $this->getBoResult());
@@ -142,7 +141,7 @@ class Fdr
 
   public static function genInstance()
   {
-    return new self;
+    return new self();
   }
 
   public static function creBoResult(?bool $boResult)
@@ -159,7 +158,7 @@ class Fdr
 
   public static function creEmptyAndResultFalse()
   {
-    $instance = new self;
+    $instance = new self();
     $instance->setRefValue(null);
     $instance->setBoResult(false);
     return $instance;
@@ -174,7 +173,7 @@ class Fdr
 
   public function getRefValueAsFiSoap(): FiSoap
   {
-    return $this->refValue instanceof FiSoap ? $this->refValue : new FiSoap;
+    return $this->refValue instanceof FiSoap ? $this->refValue : new FiSoap();
   }
 
   public function getMessage(): ?string
@@ -246,7 +245,7 @@ class Fdr
   public function getFkbListInit(): FkbList
   {
     if ($this->fklValue === null) {
-      $this->fklValue = new FkbList;
+      $this->fklValue = new FkbList();
     }
     return $this->fklValue;
   }
@@ -256,10 +255,10 @@ class Fdr
     $this->fklValue = $fkbList;
   }
 
-  public function getFkbValueInit()
+  public function getFkbValueInit(): ?Fkb
   {
     if ($this->fkbValue === null) {
-      $this->fkbValue = new Fkb;
+      $this->fkbValue = new Fkb();
     }
     return $this->fkbValue;
   }
@@ -348,14 +347,14 @@ class Fdr
   }
 
 
-    // public function getBoExec(): ?bool
-    // {
-    //   return $this->boExec;
-    // }
-    // public function setBoExec(?bool $boExec): void
-    // {
-    //   $this->boExec = $boExec;
-    // }
+  // public function getBoExec(): ?bool
+  // {
+  //   return $this->boExec;
+  // }
+  // public function setBoExec(?bool $boExec): void
+  // {
+  //   $this->boExec = $boExec;
+  // }
   /**
    * Get the value of fkbValue
    */
@@ -406,4 +405,4 @@ class Fdr
     return $this;
   }
 }
- // end of class
+// end of class
