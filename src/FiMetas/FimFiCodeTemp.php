@@ -91,9 +91,9 @@ class FimFiCodeTemp
     return $fiMeta;
   }
 
-  public static function colMethodContent1(): FiMeta
+  public static function methodContent(): FiMeta
   {
-    $fiMeta = new FiMeta("colMethodContent1");
+    $fiMeta = new FiMeta("methodContent");
 
     return $fiMeta;
   }

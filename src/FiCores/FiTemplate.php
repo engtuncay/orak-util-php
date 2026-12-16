@@ -2,6 +2,7 @@
 
 namespace Engtuncay\Phputils8\FiCores;
 
+use Engtuncay\Phputils8\FiDtos\FiMeta;
 use Engtuncay\Phputils8\FiDtos\Fkb;
 
 class FiTemplate
@@ -11,7 +12,7 @@ class FiTemplate
     // Düzenli ifade
     $pattern = '/\{\{(.*?)\}\}/';
 
-      $params = $fkbParams->getParamsNtn(); // Corrected method name
+    $params = $fkbParams->getParamsNtn(); // Corrected method name
 
     // Değiştirme işlemi
     $result = preg_replace_callback($pattern, function ($matches) use ($params) {
@@ -31,5 +32,9 @@ class FiTemplate
     }, $template);
 
     return $result;
+  }
+
+  public static function replaceParamsByFim(string $template, FiMeta $fiMeta, mixed $fimVal): string {
+    return self::replaceParams($template, Fkb::bui()->buiAddFim($fiMeta, $fimVal));
   }
 }

@@ -47,6 +47,12 @@ class Fkb implements IteratorAggregate
     return $this;
   }
 
+  public function buiAddFim(FiMeta $fiMeta, $value): Fkb
+  {
+    $this->addFim($fiMeta, $value);
+    return $this;
+  }
+
   public function add($key, $value)
   {
     $this->params[$key] = $value;
