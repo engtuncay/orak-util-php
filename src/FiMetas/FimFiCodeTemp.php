@@ -56,7 +56,7 @@ class FimFiCodeTemp
     return $fiMeta;
   }
 
-  public static function classContent(): FiMeta
+    public static function classContent(): FiMeta
   {
     $fiMeta = new FiMeta("classContent");
 
