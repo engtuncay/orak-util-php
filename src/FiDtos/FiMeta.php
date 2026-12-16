@@ -41,11 +41,11 @@ class FiMeta
     $this->ftTxValue = $txValue;
   }
 
+  //@Override
   /**
    * txKey boş ise lnkey dönsün diye de mekanizma kurulabilir.
-   * @return
+   * @return string
    */
-  //@Override
   public function __toString()
   {
     return $this->ftTxKey;
