@@ -242,6 +242,11 @@ class Fdr
     $this->logList[] = ['type' => 'error', 'message' => $log];
   }
 
+  public function getFkbList(): ?FkbList
+  {
+    return $this->fklValue;
+  }
+
   public function getFkbListInit(): FkbList
   {
     if ($this->fklValue === null) {
