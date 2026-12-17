@@ -94,7 +94,7 @@ class FiCiHelper
         // HTTP metotlarını küçük harfe çevir (CI4 match() için)
         $verbs = array_map('strtolower', (array)$route->method);
 
-        // Sınıf ve metot seçeneklerini birleştir (metot öncelikli)
+        // Sınıf ve metot options tanımları birleştirilir (metot öncelikli)
         $options = array_merge($classOptions, $route->options);
 
         // Tam namespace ile handler (CI4 defaultNamespace çakışmasını önler)
