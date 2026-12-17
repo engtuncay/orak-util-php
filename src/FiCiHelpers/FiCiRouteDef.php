@@ -2,82 +2,91 @@
 
 namespace Engtuncay\Phputils8\FiCiHelpers;
 
+use Closure;
+use CodeIgniter\HTTP\ResponseInterface;
+
 /**
  * Route Definition Class for CodeIgniter 4
  */
 class FiCiRouteDef
 {
-  // Fields
-  private $verbs;
-  private $fullPath;
-  private $handler;
-  private $options;
+  private array $verbs;
+  private string $fullPath;
+  private string|array|Closure $handler;
+  private ?array $options;
 
-  // Getters and Setters
+  public function __construct(
+    array                $verbs = [],
+    string               $fullPath = '',
+    string|array|Closure $handler = '',
+    ?array               $options = null
+  )
+  {
+    $this->verbs = $verbs;
+    $this->fullPath = $fullPath;
+    $this->handler = $handler;
+    $this->options = $options;
+  }
 
-  /**
-   * @return mixed
-   */
-  public function getVerbs()
+  //Constructor Property Promotion (kısa yazım)
+//  /**
+//   * @param list<string> $verbs
+//   * @param string $fullPath
+//   * @param array<array-key, mixed>|(Closure(mixed...): (ResponseInterface|string|void))|string $handler
+//   * @param array<string, mixed>|null $options
+//   */
+//  public function __construct(
+//    private array                $verbs = [],
+//    private string               $fullPath = '',
+//    private string|array|Closure $handler = '',
+//    private ?array               $options = null
+//  )
+//  {
+//  }
+
+  // Getter and Setter methods
+
+  public function getVerbs(): array
   {
     return $this->verbs;
   }
 
-  /**
-   * @param mixed $verbs
-   */
-  public function setVerbs($verbs): void
+  public function setVerbs(array $verbs): self
   {
     $this->verbs = $verbs;
+    return $this;
   }
 
-  /**
-   * @return mixed
-   */
-  public function getFullPath()
+  public function getFullPath(): string
   {
     return $this->fullPath;
   }
 
-  /**
-   * @param mixed $fullPath
-   */
-  public function setFullPath($fullPath): void
+  public function setFullPath(string $fullPath): self
   {
     $this->fullPath = $fullPath;
+    return $this;
   }
 
-  /**
-   * @return mixed
-   */
-  public function getHandler()
+  public function getHandler(): string|array|Closure
   {
     return $this->handler;
   }
 
-  /**
-   * @param mixed $handler
-   */
-  public function setHandler($handler): void
+  public function setHandler(string|array|Closure $handler): self
   {
     $this->handler = $handler;
+    return $this;
   }
 
-  /**
-   * @return mixed
-   */
-  public function getOptions()
+  public function getOptions(): ?array
   {
     return $this->options;
   }
 
-  /**
-   * @param mixed $options
-   */
-  public function setOptions($options): void
+  public function setOptions(?array $options): self
   {
     $this->options = $options;
+    return $this;
   }
-
-
 }

@@ -2,7 +2,6 @@
 
 namespace Engtuncay\Phputils8\FiCiHelpers;
 
-use App\Attributes\Route;
 use ReflectionClass;
 use ReflectionMethod;
 
@@ -52,7 +51,7 @@ class FiCiHelper
    * @param string $controllerClass Controller sınıfının tam namespace'i (örn. App\Controllers\MyController)
    * @return FiCiRouteDef[] Kaydedilen route'ların FiCiRouteDef nesnelerini döndürür.
    */
-  public function registerAttributeRoutes(string $controllerClass): array
+  public static function getRouteDefsByAtt(string $controllerClass): array
   {
     $fiRouteEnts = [];
 
@@ -101,12 +100,7 @@ class FiCiHelper
         // Tam namespace ile handler (CI4 defaultNamespace çakışmasını önler)
         $handler = '\\' . ltrim($reflectionClass->getName(), '\\') . '::' . $method->getName();
 
-
-        $fiRouteEnt = new FiCiRouteDef();
-        $fiRouteEnt->setVerbs($verbs);
-        $fiRouteEnt->setFullPath($fullPath);
-        $fiRouteEnt->setHandler($handler);
-        $fiRouteEnt->setOptions($options);
+        $fiRouteEnt = new FiCiRouteDef($verbs, $fullPath, $handler, $options);
         $fiRouteEnts[] = $fiRouteEnt;
       }
     }
