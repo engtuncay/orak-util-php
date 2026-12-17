@@ -36,10 +36,10 @@ class FiPdo extends PDO
 
   public ?PDOException $pdoException;
 
-  public function __construct(?string $host = null,?string $dbname = null, ?string $username = null, ?string $password = null, ?string $charset = 'utf8', ?string $dbType = FiDbTypes::MYSQL)
+  public function __construct(?string $host = null, ?string $dbname = null, ?string $username = null, ?string $password = null, ?string $charset = 'utf8', ?string $dbType = FiDbTypes::MYSQL)
   {
     //FiAppConfig::$fiLog?->debug( " DbType:(" . $dbType . ")");
-    if(empty($host) || empty($dbname) || empty($username) )return;
+    if (empty($host) || empty($dbname) || empty($username)) return;
 
     //dbType null ile MYSQL eşitleniyor
     $dbType ??= FiDbTypes::MYSQL;
@@ -64,7 +64,7 @@ class FiPdo extends PDO
 
       //FiAppConfig::$fiLog?->debug("FiPdo::__construct called. DSN: " . $txDsn);
       //FiAppConfig::$fiLog?->debug("username password" . $username . " " . $password);
-      if(empty($txDsn))return;
+      if (empty($txDsn)) return;
 
       parent::__construct($txDsn, $username, $password);
       $this->dbName = $dbname;
@@ -254,7 +254,7 @@ class FiPdo extends PDO
 
   public function execQuery(FiQuery $fiQuery): Fdr
   {
- // int-false-null return type
+    // int-false-null return type
     $result = null;
 
     // if ($this->boConnection == null || $this->boConnection == false) {
@@ -340,8 +340,7 @@ class FiPdo extends PDO
     $fdr = new Fdr();
     $fkbParams = $fiQuery->getFkbParams();
 
-    $stmt = $this->prepare($fiQuery->getSql());
-;
+    $stmt = $this->prepare($fiQuery->getSql());;
     $boResult = null;
 
     if ($fkbParams != null) {
