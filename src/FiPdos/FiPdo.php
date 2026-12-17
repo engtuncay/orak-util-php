@@ -36,9 +36,10 @@ class FiPdo extends PDO
 
   public ?PDOException $pdoException;
 
-  public function __construct($host, $dbname, $username, $password, $charset = 'utf8', ?string $dbType = FiDbTypes::MYSQL)
+  public function __construct(?string $host = null,?string $dbname = null, ?string $username = null, ?string $password = null, ?string $charset = 'utf8', ?string $dbType = FiDbTypes::MYSQL)
   {
     //FiAppConfig::$fiLog?->debug( " DbType:(" . $dbType . ")");
+    if(empty($host) || empty($dbname) || empty($username) )return;
 
     //dbType null ile MYSQL eşitleniyor
     $dbType ??= FiDbTypes::MYSQL;
@@ -47,20 +48,23 @@ class FiPdo extends PDO
     try {
       if ($dbType == FiDbTypes::MYSQL) {
         $txDsn = 'mysql:host=' . $host . ';dbname=' . $dbname;
-      } else if ($dbType == FiDbTypes::MSSQL) {
+      } elseif ($dbType == FiDbTypes::MSSQL) {
         $txDsn = 'sqlsrv:server=' . $host . ';database=' . $dbname;
-      } else if ($dbType == FiDbTypes::POSTGRESQL) {
+      } elseif ($dbType == FiDbTypes::POSTGRESQL) {
         $txDsn = 'pgsql:host=' . $host . ';dbname=' . $dbname;
-      } else if ($dbType == FiDbTypes::ORACLE) {
+      } elseif ($dbType == FiDbTypes::ORACLE) {
         $txDsn = 'oci:dbname=' . $dbname . ';host=' . $host;
-      } else if ($dbType == FiDbTypes::SQLITE) {
+      } elseif ($dbType == FiDbTypes::SQLITE) {
         $txDsn = 'sqlite:' . $dbname;
       } else {
-        throw new \Exception("Unsupported database type: " . $dbType);
+        $exception = new \PDOException("Unsupported database type (FiPdo): " . $dbType);
+        $this->pdoException = $exception;
+        return;
       }
 
       //FiAppConfig::$fiLog?->debug("FiPdo::__construct called. DSN: " . $txDsn);
       //FiAppConfig::$fiLog?->debug("username password" . $username . " " . $password);
+      if(empty($txDsn))return;
 
       parent::__construct($txDsn, $username, $password);
       $this->dbName = $dbname;
@@ -116,7 +120,11 @@ class FiPdo extends PDO
       $fiPdo = new FiPdo($fiConnConfig->getTxServer(), $fiConnConfig->getTxDatabase(), $fiConnConfig->getTxUsername(), $fiConnConfig->getTxPass(), null, $fiConnConfig->getTxDbType());
       self::$fkbPdoPool->set($connProfile, $fiPdo);
     } else {
-      throw new \Exception("FiConnConfig is null. Please check your configuration.");
+      FiAppConfig::$fiLog?->error("FiConnConfig is null. Please check your configuration.");
+      $fiPdo = new FiPdo();
+      $exception = new \PDOException("FiConnConfig is null. Please check your configuration.");
+      $fiPdo->pdoException = $exception;
+      return $fiPdo;
     }
 
     return $fiPdo;
@@ -245,7 +253,8 @@ class FiPdo extends PDO
   }
 
   public function execQuery(FiQuery $fiQuery): Fdr
-  { // int-false-null return type
+  {
+ // int-false-null return type
     $result = null;
 
     // if ($this->boConnection == null || $this->boConnection == false) {
@@ -331,7 +340,8 @@ class FiPdo extends PDO
     $fdr = new Fdr();
     $fkbParams = $fiQuery->getFkbParams();
 
-    $stmt = $this->prepare($fiQuery->getSql());;
+    $stmt = $this->prepare($fiQuery->getSql());
+;
     $boResult = null;
 
     if ($fkbParams != null) {
@@ -373,7 +383,6 @@ class FiPdo extends PDO
     $fdrMain = new Fdr();
 
     try {
-
       $stmt = $this->prepare($fiQuery->getSql());
 
       if ($fiQuery->getFkbParams() != null) {
@@ -404,7 +413,6 @@ class FiPdo extends PDO
     $fdrMain = new Fdr();
 
     try {
-
       $stmt = $this->prepare($fiQuery->getSqlFixed());
 
       if ($fiQuery->getFkbParams() != null) {
@@ -429,7 +437,6 @@ class FiPdo extends PDO
     $fdrMain = new Fdr();
 
     try {
-
       $stmt = $this->prepare($fiQuery->getSqlFixed());
 
       if ($fiQuery->getFkbParams() != null) {
@@ -451,7 +458,6 @@ class FiPdo extends PDO
 //        } else {
 //          $fkbRow = new Fkb($row);
 //        }
-
       }
       //$fdrMain->setTxValue("ver1");
       //$fdrMain->setFkbValue(new Fkb($arrResult));
