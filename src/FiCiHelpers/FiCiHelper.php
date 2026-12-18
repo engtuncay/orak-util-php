@@ -46,10 +46,10 @@ class FiCiHelper
 
 
   /**
-   * Verilen controller sınıfındaki #[Route] attribute'larını CodeIgniter 4 RouteCollection'a kaydeder.
+   * Verilen controller sınıfındaki #[Route] attribute'larını CodeIgniter 4 RouteCollection eklenmesi için FiCiRouteDef nesnelerine dönüştürür.
    *
    * @param string $controllerClass Controller sınıfının tam namespace'i (örn. App\Controllers\MyController)
-   * @return FiCiRouteDef[] Kaydedilen route'ların FiCiRouteDef nesnelerini döndürür.
+   * @return FiCiRouteDef[] Kaydedilen route tanımlarını içeren FiCiRouteDef nesnelerini döndürür.
    */
   public static function getRouteDefsByAtt(string $controllerClass): array
   {
