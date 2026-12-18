@@ -103,9 +103,73 @@ class FiCiHelper
         $fiRouteEnt = new FiCiRouteDef($verbs, $fullPath, $handler, $options);
         $fiRouteEnts[] = $fiRouteEnt;
       }
+
+      foreach ($method->getAttributes(FiCiRouteGet::class) as $attribute) {
+        /** @var FiCiRouteGet $route */
+        $route = $attribute->newInstance();
+
+        // Tam yolu birleştir (CI4 baştaki '/' olmadan da çalışır)
+        $methodPath = trim($route->path, '/');
+        $fullPath = trim($prefix . '/' . $methodPath, '/');
+        if ($fullPath === '') {
+          $fullPath = '/';
+        }
+
+        // HTTP metotlarını küçük harfe çevir (CI4 match() için)
+        //$verbs = array_map('strtolower', (array)$route->method);
+
+        // Sınıf ve metot options tanımları birleştirilir (metot öncelikli)
+        $options = array_merge($classOptions, $route->options);
+
+        // Tam namespace ile handler (CI4 defaultNamespace çakışmasını önler)
+        $handler = '\\' . ltrim($reflectionClass->getName(), '\\') . '::' . $method->getName();
+
+        $fiRouteEnt = new FiCiRouteDef(['get'], $fullPath, $handler, $options);
+        $fiRouteEnts[] = $fiRouteEnt;
+      }
+
+      foreach ($method->getAttributes(FiCiRoutePost::class) as $attribute) {
+        /** @var FiCiRoutePost $route */
+        $route = $attribute->newInstance();
+
+        list($methodPath, $fullPath, $options, $handler) = self::formRouteDefs($route, $prefix, $classOptions, $reflectionClass, $method);
+
+        $fiRouteEnt = new FiCiRouteDef(['post'], $fullPath, $handler, $options);
+        $fiRouteEnts[] = $fiRouteEnt;
+      }
     }
 
     return $fiRouteEnts;
+  }
+
+  /**
+   * @param FiCiRoutePost $route
+   * @param string $prefix
+   * @param array $classOptions
+   * @param ReflectionClass $reflectionClass
+   * @param ReflectionMethod $method
+   * @return array
+   */
+  public static function formRouteDefs(FiCiRoutePost $route, string $prefix, array $classOptions, ReflectionClass $reflectionClass, ReflectionMethod $method): array
+  {
+
+    // Tam yolu birleştir (CI4 baştaki '/' olmadan da çalışır)
+    $methodPath = trim($route->path, '/');
+    $fullPath = trim($prefix . '/' . $methodPath, '/');
+    if ($fullPath === '') {
+      $fullPath = '/';
+    }
+
+    // HTTP metotlarını küçük harfe çevir (CI4 match() için)
+    //$verbs = array_map('strtolower', (array)$route->method);
+
+    // Sınıf ve metot options tanımları birleştirilir (metot öncelikli)
+    $options = array_merge($classOptions, $route->options);
+
+    // Tam namespace ile handler (CI4 defaultNamespace çakışmasını önler)
+    $handler = '\\' . ltrim($reflectionClass->getName(), '\\') . '::' . $method->getName();
+    return array($methodPath, $fullPath, $options, $handler);
+
   }
 
 }
