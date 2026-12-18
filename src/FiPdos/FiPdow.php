@@ -27,10 +27,10 @@ class FiPdow
   private function buildPDO()
   {
     $this->pdo = new PDO(
-      'mysql:host=' . $this->dbConfig['host'] . ';' .
+        'mysql:host=' . $this->dbConfig['host'] . ';' .
         'dbname=' . $this->dbConfig['name'],
-      $this->dbConfig['user'],
-      $this->dbConfig['pass']
+        $this->dbConfig['user'],
+        $this->dbConfig['pass']
     );
   }
 
@@ -72,9 +72,6 @@ class FiPdow
   }
 
 
-
-
-
   public function setConfig($args)
   {
     // $keys = array_keys($db);
@@ -106,11 +103,13 @@ class FiPdow
       $stmt->execute();
     }
   }
+
   public function insertRows($table, $rowdicts)
   {
     $columns = array_keys($rowdicts[0]);
     $this->insert($table, $columns, $rowdicts);
   }
+
   public function insertRow($table, $rowdict)
   {
     $columns = array_keys($rowdict);

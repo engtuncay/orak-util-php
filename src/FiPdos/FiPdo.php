@@ -36,48 +36,28 @@ class FiPdo extends PDO
 
   public ?PDOException $pdoException;
 
-  public function __construct(?string $host = null, ?string $dbname = null, ?string $username = null, ?string $password = null, ?string $charset = 'utf8', ?string $dbType = FiDbTypes::MYSQL)
+  //?string $host = null, ?string $dbname = null,
+  public function __construct(?string $txDsn = null, ?string $username = null, ?string $password = null)
   {
     //FiAppConfig::$fiLog?->debug( " DbType:(" . $dbType . ")");
-    if (empty($host) || empty($dbname) || empty($username)) return;
+
+    if (empty($txDsn)) {
+      $exception = new \PDOException("Dsn Empty (FiPdo): "); // . $dbType
+      $this->pdoException = $exception;
+      return;
+    }
 
     //dbType null ile MYSQL eşitleniyor
-    $dbType ??= FiDbTypes::MYSQL;
-    $charset ??= 'utf8';
+    // $dbType ??= FiDbTypes::MYSQL;
 
     try {
-      if ($dbType == FiDbTypes::MYSQL) {
-        $txDsn = 'mysql:host=' . $host . ';dbname=' . $dbname;
-      } elseif ($dbType == FiDbTypes::MSSQL) {
-        $txDsn = 'sqlsrv:server=' . $host . ';database=' . $dbname;
-      } elseif ($dbType == FiDbTypes::POSTGRESQL) {
-        $txDsn = 'pgsql:host=' . $host . ';dbname=' . $dbname;
-      } elseif ($dbType == FiDbTypes::ORACLE) {
-        $txDsn = 'oci:dbname=' . $dbname . ';host=' . $host;
-      } elseif ($dbType == FiDbTypes::SQLITE) {
-        $txDsn = 'sqlite:' . $dbname;
-      } else {
-        $exception = new \PDOException("Unsupported database type (FiPdo): " . $dbType);
-        $this->pdoException = $exception;
-        return;
-      }
-
       //FiAppConfig::$fiLog?->debug("FiPdo::__construct called. DSN: " . $txDsn);
       //FiAppConfig::$fiLog?->debug("username password" . $username . " " . $password);
-      if (empty($txDsn)) return;
 
       parent::__construct($txDsn, $username, $password);
-      $this->dbName = $dbname;
+      // $this->dbName = $dbname;
       $this->boConnection = true;
 
-      if ($dbType == FiDbTypes::MYSQL) {
-        $this->query('SET CHARACTER SET ' . $charset);
-        $this->query('SET NAMES ' . $charset);
-      }
-
-      $this->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-      $this->setAttribute(PDO::ATTR_EMULATE_PREPARES, true);
-      $this->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_OBJ);
     } catch (PDOException $e) {
       $this->pdoException = $e;
       FiAppConfig::$fiLog?->error("FiPdo::__construct failed. Error: " . $e->getMessage());
@@ -111,20 +91,37 @@ class FiPdo extends PDO
     }
 
     $fiConnConfig = FiAppConfig::$fiConfig?->getFiConnConfig($connProfile);
-
-    FiAppConfig::$fiLog?->debug("FiPdo::buiWithProfile called. ConnProfile: " . $connProfile . ", Host: " . $fiConnConfig->getTxServer() . ", DbName: " . $fiConnConfig->getTxDatabase());
+    FiAppConfig::$fiLog?->debug("FiPdo::buiWithProfile called. ConnProfile: " . $connProfile);
 
     $fiPdo = null;
 
     if ($fiConnConfig != null) {
-      $fiPdo = new FiPdo($fiConnConfig->getTxServer(), $fiConnConfig->getTxDatabase(), $fiConnConfig->getTxUsername(), $fiConnConfig->getTxPass(), null, $fiConnConfig->getTxDbType());
+
+      $dbType = $fiConnConfig->getTxDbType();
+      $charset = 'utf8';
+
+      FiAppConfig::$fiLog?->debug("buiWitProfile conn Details: Host: " . $fiConnConfig->getTxServer() . ", DbName: " . $fiConnConfig->getTxDatabase());
+
+      $txDsn = FiDsn::createDsn($fiConnConfig->getTxServer(), $fiConnConfig->getTxDatabase(), $fiConnConfig->getTxUsername(), $fiConnConfig->getTxPass(), $fiConnConfig->getTxDbType());
+      $fiPdo = new FiPdo($txDsn, $fiConnConfig->getTxUsername(), $fiConnConfig->getTxPass());
+
+      if ($dbType == FiDbTypes::MYSQL) {
+        $fiPdo->query('SET CHARACTER SET ' . $charset);
+        $fiPdo->query('SET NAMES ' . $charset);
+      }
+
+      $fiPdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+      $fiPdo->setAttribute(PDO::ATTR_EMULATE_PREPARES, true);
+      $fiPdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_OBJ);
+
       self::$fkbPdoPool->set($connProfile, $fiPdo);
+
     } else {
       FiAppConfig::$fiLog?->error("FiConnConfig is null. Please check your configuration.");
       $fiPdo = new FiPdo();
       $exception = new \PDOException("FiConnConfig is null. Please check your configuration.");
       $fiPdo->pdoException = $exception;
-      return $fiPdo;
+
     }
 
     return $fiPdo;
