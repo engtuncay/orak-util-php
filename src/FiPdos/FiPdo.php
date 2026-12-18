@@ -16,7 +16,7 @@ use PDO;
 /**
  * Pdo Extend Helper Class
  * <br/>
- * 2024-06-10
+ * Created: 2024-06-10
  *
  */
 class FiPdo extends PDO
@@ -72,7 +72,7 @@ class FiPdo extends PDO
    *
    * @param string|null $connProfile
    * @return FiPdo
-   * @throws Exception
+   *
    */
   public static function buiWithProfile(string $connProfile = null): FiPdo
   {
@@ -83,7 +83,7 @@ class FiPdo extends PDO
     }
 
     if (self::$fkbPdoPool == null) {
-      self::$fkbPdoPool = Fkb::bui([]);
+      self::$fkbPdoPool = new Fkb();
     }
 
     if (self::$fkbPdoPool->has($connProfile)) {
